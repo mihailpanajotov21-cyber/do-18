@@ -104,6 +104,38 @@ textarea{width:100%;min-height:84px;font-size:16px;padding:10px 12px;border-radi
 @keyframes rise{0%{opacity:0;transform:translateY(4px)}40%{opacity:.5}100%{opacity:0;transform:translateY(-14px)}}
 .sm{animation:rise 3.2s ease-out infinite}
 </style>
+<style>
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.calhead h2{margin:0;text-align:center;flex:1}
+.nav{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px;line-height:1}
+.nav:focus-visible,.dc:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wd{text-align:center;font-size:12px;color:var(--soft);padding-bottom:2px}
+.dc{position:relative;aspect-ratio:1/1.1;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:3px 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow:hidden}
+.dc .n{font-size:14px;font-variant-numeric:tabular-nums;line-height:1.2}
+.dc svg{width:44%;height:auto;margin-top:auto;margin-bottom:12%}
+.dc.today{border-color:var(--hot);border-width:2px}
+.dc.today .n{color:var(--hot);font-weight:700}
+.dc.fut{opacity:.45;cursor:default}
+.dc.on{background:light-dark(#e3efff,#12324f);border-color:light-dark(#9cc3ff,#2f6fb3)}
+.dc.on.today{border-color:var(--hot)}
+.dc.blank{border:0;background:none;cursor:default}
+.calstat{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:14px;color:var(--soft)}
+.calstat b{color:var(--ink)}
+@keyframes bflick{0%,100%{transform:scale(1,1)}50%{transform:scale(.92,1.08)}}
+.bf{transform-box:fill-box;transform-origin:50% 100%;animation:bflick 1.8s ease-in-out infinite}
+</style>
+<section class="card">
+  <div class="calhead">
+    <button class="nav" id="prev" aria-label="Предишен месец">‹</button>
+    <h2 id="caltitle">Декември 2026</h2>
+    <button class="nav" id="next" aria-label="Следващ месец">›</button>
+  </div>
+  <p class="note" style="margin:0 0 10px">Докосни деня, в който си направил YouTube Short — ще пламне синьо огънче. Докосни пак, за да го махнеш.</p>
+  <div class="grid" id="cal"></div>
+  <div class="calstat" id="calstat"></div>
+</section>
+
 <section class="card">
   <h2>Свещите на месеците</h2>
   <p class="note" id="cnote"></p>
@@ -248,7 +280,50 @@ function list(){
   $('snote').textContent=set?'Изпълнени '+done+' от '+set+' цели през '+Y+' г.':'Задай цел за месеца по-горе — тук ще се събират всички.';
 }
 
-function all(){tick();month();months();week();list()}
+
+/* календар с YT Shorts: {"2026-12-06":1} */
+const SK='godinata-shorts';
+let SH={};
+try{SH=JSON.parse(localStorage.getItem(SK))||{}}catch(e){SH={}}
+const saveSH=()=>{try{localStorage.setItem(SK,JSON.stringify(SH))}catch(e){}};
+const dk=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let view=(()=>{const n=new Date();return {y:n.getFullYear(),m:n.getMonth()}})();
+const flame='<svg viewBox="0 0 20 28" aria-hidden="true"><path class="bf" d="M10 1C13 8 18 11 18 18a8 8 0 0 1-16 0c0-4 2-6 4-8 0 3 1 5 3 5-1-5 0-10 1-14z" fill="#2b7fff"/><path d="M10 13c2 3 4 4 4 7a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 1 2 2 2 0-2-0.5-3 0-5z" fill="#9fd0ff"/></svg>';
+function streak(){
+  let n=0,d=day0(new Date());
+  if(!SH[dk(d)])d.setDate(d.getDate()-1);
+  while(SH[dk(d)]){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+function cal(){
+  const {y,m}=view,today=day0(new Date());
+  $('caltitle').textContent=MN[m][0].toUpperCase()+MN[m].slice(1)+' '+y;
+  const first=new Date(y,m,1),lead=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+  let h=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].map(w=>'<div class="wd">'+w+'</div>').join('');
+  for(let i=0;i<lead;i++)h+='<div class="dc blank"></div>';
+  let cnt=0;
+  for(let d=1;d<=days;d++){
+    const dt=new Date(y,m,d),k=dk(dt),on=!!SH[k],fut=dt>today,isT=+dt===+today;
+    if(on)cnt++;
+    h+='<button class="dc'+(on?' on':'')+(fut?' fut':'')+(isT?' today':'')+'" data-k="'+k+'"'+(fut?' disabled':'')+' aria-label="'+d+' '+MN[m]+(on?', има Short':'')+'"><span class="n">'+d+'</span>'+(on?flame:'')+'</button>';
+  }
+  $('cal').innerHTML=h;
+  const now=new Date(),isCur=y===now.getFullYear()&&m===now.getMonth();
+  const passed=isCur?now.getDate():(first>today?0:days);
+  let st='<span>Shorts този месец: <b>'+cnt+'</b>'+(passed?' от '+passed+' дни':'')+'</span>';
+  if(isCur)st+='<span>Поредни дни: <b>'+streak()+'</b></span>';
+  const yc=Object.keys(SH).filter(k=>k.startsWith(y+'-')).length;
+  st+='<span>За '+y+' г.: <b>'+yc+'</b></span>';
+  $('calstat').innerHTML=st;
+}
+$('cal').addEventListener('click',e=>{
+  const b=e.target.closest('.dc[data-k]');if(!b||b.disabled)return;
+  const k=b.dataset.k;if(SH[k])delete SH[k];else SH[k]=1;saveSH();cal();
+});
+$('prev').addEventListener('click',()=>{view.m--;if(view.m<0){view.m=11;view.y--}cal()});
+$('next').addEventListener('click',()=>{view.m++;if(view.m>11){view.m=0;view.y++}cal()});
+
+function all(){tick();month();cal();months();week();list()}
 
 /* редактиране */
 const open=()=>{const now=new Date(),g=G[mk(now.getFullYear(),now.getMonth())];$('gin').value=g&&g.t||'';$('del').hidden=!(g&&g.t);$('view').hidden=true;$('form').hidden=false;$('gin').focus()};
