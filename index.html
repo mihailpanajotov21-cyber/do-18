@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="До 18">
+<meta name="apple-mobile-web-app-title" content="Годината">
 <meta name="theme-color" content="#0d2a2c">
-<title>До 18 години</title>
+<title>Годината</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: празнично, но спокойно — броене до рожден ден, като малко приложение
-   IDEA: свещи, които догарят — всяка изгоряла свещ е изминало време
-   PICTURE: ред от 18 свещи за годините и 7 за седмицата
+/* VOICE: спокойно, лично — колко остава от годината и какво искам да свърша този месец
+   IDEA: свещи, които догарят — 12 за месеците, 7 за седмицата
+   PICTURE: голям брояч до края на годината + ред свещи
    COLOUR and TYPE: тъмно тюркоазено, восъчно кремаво, пламък в кехлибар; Rubik
-   LAYOUT: брояч отгоре, после свещите, после етапите; една колона като в приложение */
-:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#0d2a2c);--ink:light-dark(#14282a,#f3ede2);--soft:light-dark(#5a6b6c,#a9bbb9);--panel:light-dark(#fffaf1,#123638);--wax:#ecdfc8;--wax2:light-dark(#cbbb9f,#8f8572);--flame:#ffb703;--hot:#fb5607;--line:light-dark(#ded3c1,#21494b)}
+   LAYOUT: една колона като в приложение: брояч, цел за месеца, свещи, всички цели */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#0d2a2c);--ink:light-dark(#14282a,#f3ede2);--soft:light-dark(#5a6b6c,#a9bbb9);--panel:light-dark(#fffaf1,#123638);--wax:#ecdfc8;--wax2:light-dark(#cbbb9f,#8f8572);--flame:#ffb703;--hot:#fb5607;--line:light-dark(#ded3c1,#21494b);--ok:#2a9d8f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{-webkit-tap-highlight-color:transparent}
@@ -28,6 +28,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-u
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;overflow:hidden}
 h2{font-size:18px;margin:0 0 2px}
 .note{color:var(--soft);font-size:14px;margin:0}
+button,input,textarea{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -35,25 +36,61 @@ h2{font-size:18px;margin:0 0 2px}
 <main class="app">
 
 <style>
-h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 2px;font-weight:800;text-wrap:balance}
+.yr{font-size:clamp(56px,18vw,96px);font-weight:800;line-height:.95;margin:0;color:var(--hot);font-variant-numeric:tabular-nums}
+.lead{margin:4px 0 0;font-size:17px}
 .clock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
 .u{container-type:inline-size;background:var(--bg);border-radius:14px;padding:12px 4px 10px;text-align:center;overflow:hidden}
 .u b{display:block;font-size:clamp(18px,30cqi,56px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .u span{display:block;color:var(--soft);font-size:clamp(11px,14cqi,14px);margin-top:4px;white-space:nowrap}
-.u.big b{color:var(--hot)}
-.alt{margin:12px 0 0;font-size:16px}
-.alt strong{white-space:nowrap}
+.bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:14px 0 6px}
+.bar div{height:100%;background:linear-gradient(90deg,var(--flame),var(--hot));width:0}
 </style>
 <section class="card">
-  <h1>Колко остава до 18?</h1>
-  <p class="note">18-ият рожден ден е на <strong>21.09.2029</strong></p>
+  <p class="yr" id="yr">2026</p>
+  <p class="lead">До края на годината остават:</p>
   <div class="clock">
-    <div class="u big"><b id="d">–</b><span>дни</span></div>
+    <div class="u"><b id="d">–</b><span>дни</span></div>
     <div class="u"><b id="h">–</b><span>часа</span></div>
     <div class="u"><b id="m">–</b><span>минути</span></div>
     <div class="u"><b id="s">–</b><span>секунди</span></div>
   </div>
-  <p class="alt" id="alt"></p>
+  <div class="bar"><div id="ybar"></div></div>
+  <p class="note" id="ynote"></p>
+</section>
+
+<style>
+.goal{margin-top:12px}
+.gtext{font-size:20px;font-weight:500;margin:0;overflow-wrap:anywhere}
+.gtext.empty{color:var(--soft);font-weight:400;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.btn.main{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:500}
+.btn.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--flame);outline-offset:2px}
+textarea{width:100%;min-height:84px;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);resize:vertical}
+.mbar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:12px 0 4px}
+.mbar div{height:100%;background:var(--flame);width:0}
+[hidden]{display:none!important}
+</style>
+<section class="card">
+  <h2 id="mtitle">Цел за месеца</h2>
+  <p class="note" id="mnote"></p>
+  <div class="mbar"><div id="mbar"></div></div>
+  <div class="goal" id="view">
+    <p class="gtext" id="gtext"></p>
+    <div class="row">
+      <button class="btn main" id="edit">Задай цел</button>
+      <button class="btn" id="tog" hidden>Отбележи като изпълнена</button>
+    </div>
+  </div>
+  <div class="goal" id="form" hidden>
+    <textarea id="gin" maxlength="200" placeholder="Например: да прочета една книга"></textarea>
+    <div class="row">
+      <button class="btn main" id="save">Запази</button>
+      <button class="btn" id="cancel">Отказ</button>
+      <button class="btn" id="del" hidden>Изтрий целта</button>
+    </div>
+  </div>
 </section>
 
 <style>
@@ -68,13 +105,14 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 2px;font-weight:
 .sm{animation:rise 3.2s ease-out infinite}
 </style>
 <section class="card">
-  <h2>Свещите на годините</h2>
-  <p class="note" id="ynote"></p>
-  <div class="fig"><svg id="cy" aria-label="18 свещи за годините"></svg></div>
+  <h2>Свещите на месеците</h2>
+  <p class="note" id="cnote"></p>
+  <div class="fig"><svg id="cy" aria-label="12 свещи за месеците"></svg></div>
   <div class="legend">
-    <span><i style="background:var(--wax2)"></i>угаснала — изминала година</span>
+    <span><i style="background:var(--wax2)"></i>угаснала — изминал месец</span>
     <span><i style="background:var(--hot)"></i>догаря сега</span>
-    <span><i style="background:var(--flame)"></i>още гори — предстои</span>
+    <span><i style="background:var(--flame)"></i>още гори</span>
+    <span><i style="background:var(--ok)"></i>изпълнена цел</span>
   </div>
 </section>
 
@@ -85,40 +123,39 @@ h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:4px 0 2px;font-weight:
 </section>
 
 <style>
-.bar{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0 6px}
-.bar div{height:100%;background:linear-gradient(90deg,var(--flame),var(--hot));width:0}
 .ms{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
-.ms li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:10px 2px;border-bottom:1px solid var(--line)}
-.ms .when{color:var(--soft);white-space:nowrap}
+.ms li{display:flex;gap:12px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line)}
+.ms .mn{flex:none;width:76px;color:var(--soft)}
+.ms .g{flex:1;overflow-wrap:anywhere}
+.ms .g.none{color:var(--soft)}
+.ms .st{flex:none;font-size:13px;white-space:nowrap;color:var(--soft)}
+.ms .st.ok{color:var(--ok);font-weight:500}
+.ms li.cur .mn{color:var(--hot);font-weight:700}
 </style>
 <section class="card">
-  <h2>Пътят до 18</h2>
-  <div class="bar"><div id="bar"></div></div>
-  <p class="note" id="pct"></p>
+  <h2>Целите за годината</h2>
+  <p class="note" id="snote"></p>
   <ul class="ms" id="ms"></ul>
 </section>
 
 </main>
 <script>
 {
-const B={y:2011,m:8,d:21};
-const target=new Date(2029,8,21);
-const born=new Date(B.y,B.m,B.d);
 const $=id=>document.getElementById(id);
-const bd=n=>new Date(B.y+n,B.m,B.d);
-const fmt=d=>d.toLocaleDateString('bg-BG',{day:'numeric',month:'long',year:'numeric'});
+const MN=['януари','февруари','март','април','май','юни','юли','август','септември','октомври','ноември','декември'];
+const MS=['Яну','Фев','Мар','Апр','Май','Юни','Юли','Авг','Сеп','Окт','Ное','Дек'];
+const DN=['понеделник','вторник','сряда','четвъртък','петък','събота','неделя'];
 const pl=(n,a,b)=>n+' '+(n===1?a:b);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
-const age=now=>{let a=now.getFullYear()-B.y;if(now<bd(a))a--;return a};
 
-function ymd(from,to){
-  let y=to.getFullYear()-from.getFullYear(),m=to.getMonth()-from.getMonth(),d=to.getDate()-from.getDate();
-  if(d<0){m--;d+=new Date(to.getFullYear(),to.getMonth(),0).getDate()}
-  if(m<0){y--;m+=12}
-  return {y,m,d};
-}
+/* цели: {"2026-12":{t:"...",done:false}} */
+const KEY='godinata-goals';
+let G={};
+try{G=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){G={}}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const mk=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
 
-/* states: {t:'out'} | {t:'burn', f:0..1 изгоряло} | {t:'full'} */
 function drawCandles(s,list,labels){
   const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   const n=list.length,gap=W/n,cw=Math.max(6,Math.min(22,gap*.55)),base=H-30,top=46,hMax=base-top;
@@ -131,6 +168,7 @@ function drawCandles(s,list,labels){
     const y=base-h;
     o+='<rect x="'+x+'" y="'+y+'" width="'+cw+'" height="'+h+'" rx="3" fill="'+col+'"/>';
     o+='<rect x="'+x+'" y="'+y+'" width="'+cw*.3+'" height="'+h+'" rx="2" fill="#fff" opacity=".3"/>';
+    if(st.ok)o+='<circle cx="'+cx+'" cy="'+(base-h/2)+'" r="'+Math.max(3,cw*.22)+'" fill="var(--ok)"/>';
     o+='<line x1="'+cx+'" y1="'+y+'" x2="'+cx+'" y2="'+(y-6)+'" stroke="var(--ink)" stroke-width="1.5"/>';
     if(st.t==='out'){
       o+='<path class="sm" style="animation-delay:'+(i*.37%3)+'s" d="M'+cx+' '+(y-8)+' q4 -6 0 -12 q-4 -6 0 -12" stroke="var(--soft)" stroke-width="1.5" fill="none"/>';
@@ -139,67 +177,98 @@ function drawCandles(s,list,labels){
       o+='<ellipse class="fl" style="animation-delay:'+(i*.13)+'s" cx="'+cx+'" cy="'+(y-15)+'" rx="'+cw*.38+'" ry="'+cw*.75+'" fill="'+f+'"/>';
       o+='<ellipse cx="'+cx+'" cy="'+(y-12)+'" rx="'+cw*.15+'" ry="'+cw*.3+'" fill="#fff" opacity=".7"/>';
     }
-    const lb=labels[i];
-    if(lb)o+='<text x="'+cx+'" y="'+(H-9)+'" text-anchor="middle" font-size="12" fill="var(--soft)">'+lb+'</text>';
+    if(labels[i])o+='<text x="'+cx+'" y="'+(H-9)+'" text-anchor="middle" font-size="12" fill="var(--soft)">'+labels[i]+'</text>';
   });
   s.innerHTML=o;
 }
 
-function years(){
-  const s=$('cy'),now=new Date(),a=age(now);
-  const f=Math.min(1,Math.max(0,(now-bd(a))/(bd(a+1)-bd(a))));
-  const list=[],lab=[],narrow=s.clientWidth<520;
-  for(let i=1;i<=18;i++){
-    list.push(i<=a?{t:'out'}:i===a+1?{t:'burn',f}:{t:'full'});
-    lab.push(!narrow||i%3===0||i===1||i===a+1?String(i):'');
-  }
-  drawCandles(s,list,lab);
-  const left=Math.max(0,18-a);
-  $('ynote').textContent=pl(Math.min(a,18),'свещ е угаснала','свещи са угаснали')+', '+pl(left,'още гори','още горят')+'. Свещ '+(a+1)+' е догоряла '+Math.round(f*100)+'%.';
-}
-
-function week(){
-  const s=$('cw'),now=new Date();
-  const wd=(now.getDay()+6)%7; // 0 = понеделник
-  const f=(now-day0(now))/86400000;
-  const names=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
-  const list=names.map((_,i)=>i<wd?{t:'out'}:i===wd?{t:'burn',f}:{t:'full'});
-  drawCandles(s,list,names);
-  const left=6-wd;
-  $('wnote').textContent='Днес е '+['понеделник','вторник','сряда','четвъртък','петък','събота','неделя'][wd]+' — свещта е догоряла '+Math.round(f*100)+'%. '+(left?pl(left,'ден остава','дни остават')+' до края на седмицата.':'Последен ден от седмицата.');
-}
-
 function tick(){
-  const now=new Date(),ms=target-now;
-  if(ms<=0){['d','h','m','s'].forEach(k=>$(k).textContent='0');$('alt').innerHTML='<strong>Честит 18-и рожден ден!</strong>';return}
-  const S=Math.floor(ms/1000);
+  const now=new Date(),Y=now.getFullYear();
+  const start=new Date(Y,0,1),end=new Date(Y+1,0,1);
+  const S=Math.max(0,Math.floor((end-now)/1000));
+  $('yr').textContent=Y;
   $('d').textContent=Math.floor(S/86400);
   $('h').textContent=Math.floor(S/3600)%24;
   $('m').textContent=Math.floor(S/60)%60;
   $('s').textContent=S%60;
-  const r=ymd(day0(now),target);
-  $('alt').innerHTML='Това са <strong>'+pl(r.y,'година','години')+', '+pl(r.m,'месец','месеца')+' и '+pl(r.d,'ден','дни')+'</strong> — около <strong>'+Math.floor(S/604800)+' седмици</strong>.';
+  const p=(now-start)/(end-start);
+  $('ybar').style.width=(p*100).toFixed(2)+'%';
+  $('ynote').textContent='Изминали са '+(p*100).toFixed(1)+'% от '+Y+' г. Остават около '+pl(Math.floor(S/604800),'седмица','седмици')+'.';
 }
 
-function path(){
-  const now=new Date(),p=Math.min(1,(now-born)/(target-born)),a=age(now);
-  $('bar').style.width=(p*100).toFixed(2)+'%';
-  $('pct').textContent='Изминал си '+(p*100).toFixed(1)+'% от пътя до 18. В момента си на '+a+'.';
-  const rows=[];
-  for(let k=a+1;k<=18;k++){
-    const d=bd(k),days=Math.round((d-day0(now))/86400000);
-    rows.push('<li><span>'+(k===18?'<strong>18 години</strong>':k+' години')+'</span><span class="when">'+fmt(d)+' · след '+days+' дни</span></li>');
+function month(){
+  const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+  const ms=new Date(Y,M,1),me=new Date(Y,M+1,1);
+  const f=(now-ms)/(me-ms);
+  const left=Math.round((me-day0(now))/86400000);
+  $('mtitle').textContent='Цел за '+MN[M];
+  $('mnote').textContent='До края на месеца '+(left===1?'остава 1 ден':'остават '+left+' дни')+'.';
+  $('mbar').style.width=(f*100).toFixed(1)+'%';
+  const g=G[mk(Y,M)];
+  const gt=$('gtext');
+  if(g&&g.t){
+    gt.textContent=g.t;gt.className='gtext';
+    $('edit').textContent='Промени';$('edit').className='btn';
+    $('tog').hidden=false;
+    $('tog').textContent=g.done?'Изпълнена ✓':'Отбележи като изпълнена';
+    $('tog').className='btn'+(g.done?' done':' main');
+  }else{
+    gt.textContent='Още нямаш цел за този месец.';gt.className='gtext empty';
+    $('edit').textContent='Задай цел';$('edit').className='btn main';
+    $('tog').hidden=true;
   }
-  $('ms').innerHTML=rows.join('');
 }
 
-const all=()=>{years();week();path()};
-tick();path();
-const roY=new ResizeObserver(years);roY.observe($('cy'));
+function months(){
+  const s=$('cy'),now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+  const f=(now-new Date(Y,M,1))/(new Date(Y,M+1,1)-new Date(Y,M,1));
+  const narrow=s.clientWidth<420;
+  const list=MS.map((_,i)=>{const g=G[mk(Y,i)];const ok=!!(g&&g.done);return i<M?{t:'out',ok}:i===M?{t:'burn',f,ok}:{t:'full',ok}});
+  drawCandles(s,list,MS.map((n,i)=>narrow?String(i+1):n));
+  $('cnote').textContent=pl(M,'месец е изминал','месеца са изминали')+', '+MN[M]+' догаря ('+Math.round(f*100)+'%), '+pl(11-M,'остава','остават')+' още.';
+}
+
+function week(){
+  const s=$('cw'),now=new Date(),wd=(now.getDay()+6)%7,f=(now-day0(now))/86400000;
+  const names=['Пн','Вт','Ср','Чт','Пт','Сб','Нд'];
+  drawCandles(s,names.map((_,i)=>i<wd?{t:'out'}:i===wd?{t:'burn',f}:{t:'full'}),names);
+  const left=6-wd;
+  $('wnote').textContent='Днес е '+DN[wd]+' — свещта е догоряла '+Math.round(f*100)+'%. '+(left?pl(left,'ден остава','дни остават')+' до края на седмицата.':'Последен ден от седмицата.');
+}
+
+function list(){
+  const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+  let set=0,done=0;
+  $('ms').innerHTML=MN.map((n,i)=>{
+    const g=G[mk(Y,i)];
+    if(g&&g.t){set++;if(g.done)done++}
+    const st=g&&g.t?(g.done?'<span class="st ok">изпълнена</span>':(i<M?'<span class="st">не е изпълнена</span>':'<span class="st">в процес</span>')):'';
+    return '<li class="'+(i===M?'cur':'')+'"><span class="mn">'+n[0].toUpperCase()+n.slice(1)+'</span><span class="g'+(g&&g.t?'':' none')+'">'+(g&&g.t?esc(g.t):'—')+'</span>'+st+'</li>';
+  }).join('');
+  $('snote').textContent=set?'Изпълнени '+done+' от '+set+' цели през '+Y+' г.':'Задай цел за месеца по-горе — тук ще се събират всички.';
+}
+
+function all(){tick();month();months();week();list()}
+
+/* редактиране */
+const open=()=>{const now=new Date(),g=G[mk(now.getFullYear(),now.getMonth())];$('gin').value=g&&g.t||'';$('del').hidden=!(g&&g.t);$('view').hidden=true;$('form').hidden=false;$('gin').focus()};
+const close=()=>{$('form').hidden=true;$('view').hidden=false};
+$('edit').addEventListener('click',open);
+$('cancel').addEventListener('click',close);
+$('save').addEventListener('click',()=>{
+  const now=new Date(),k=mk(now.getFullYear(),now.getMonth()),t=$('gin').value.trim();
+  if(t){const old=G[k];G[k]={t,done:old&&old.t===t?!!old.done:false}}else delete G[k];
+  store();close();all();
+});
+$('del').addEventListener('click',()=>{const now=new Date();delete G[mk(now.getFullYear(),now.getMonth())];store();close();all()});
+$('tog').addEventListener('click',()=>{const now=new Date(),g=G[mk(now.getFullYear(),now.getMonth())];if(g){g.done=!g.done;store();all()}});
+
+all();
+const roY=new ResizeObserver(months);roY.observe($('cy'));
 const roW=new ResizeObserver(week);roW.observe($('cw'));
 setInterval(tick,1000);
 setInterval(all,60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();all()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)all()});
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
