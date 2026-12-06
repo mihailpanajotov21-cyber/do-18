@@ -125,7 +125,7 @@ textarea{width:100%;min-height:84px;font-size:16px;padding:10px 12px;border-radi
 <style>
 .ms{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}
 .ms li{display:flex;gap:12px;align-items:baseline;padding:10px 2px;border-bottom:1px solid var(--line)}
-.ms .mn{flex:none;width:76px;color:var(--soft)}
+.ms .mn{flex:none;width:96px;color:var(--soft)}
 .ms .g{flex:1;overflow-wrap:anywhere}
 .ms .g.none{color:var(--soft)}
 .ms .st{flex:none;font-size:13px;white-space:nowrap;color:var(--soft)}
@@ -225,7 +225,7 @@ function months(){
   const narrow=s.clientWidth<420;
   const list=MS.map((_,i)=>{const g=G[mk(Y,i)];const ok=!!(g&&g.done);return i<M?{t:'out',ok}:i===M?{t:'burn',f,ok}:{t:'full',ok}});
   drawCandles(s,list,MS.map((n,i)=>narrow?String(i+1):n));
-  $('cnote').textContent=pl(M,'месец е изминал','месеца са изминали')+', '+MN[M]+' догаря ('+Math.round(f*100)+'%), '+pl(11-M,'остава','остават')+' още.';
+  $('cnote').textContent=pl(M,'месец е изминал','месеца са изминали')+', '+MN[M]+' догаря ('+Math.round(f*100)+'%)'+(11-M?', '+pl(11-M,'остава','остават')+' още.':' — последната свещ за годината.');
 }
 
 function week(){
