@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Екваториалната зона – 3D викторина</title>
+<style>
+:root{color-scheme:dark;--ink:#F6F3E8;--soft:#cfe3d5;--acc:#F3B33D;--glass:rgba(8,26,16,.84);--ok:#35c46a;--bad:#e5553f;--t0:#F39A1E;--t1:#2FB36A}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#04110a;color:var(--ink);font:2.0vh/1.4 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#lines line{stroke:#fff;stroke-width:2.5;opacity:.9}#lines circle{fill:#fff;stroke:#0008;stroke-width:2}
+#labels{position:fixed;inset:0;pointer-events:none}
+.lb{position:absolute;left:0;top:0;background:rgba(10,30,18,.9);border:2px solid #ffffff55;color:var(--ink);font:700 2.2vh/1.25 "Segoe UI",system-ui,sans-serif;padding:.5vh 1.1vh;border-radius:1vh;max-width:34vw;opacity:0;transition:opacity .45s;box-shadow:0 .4vh 1.4vh #0007}
+.lb.on{opacity:1}.lb.hot{background:rgba(243,179,61,.96);color:#1d1203;border-color:#fff8}.lb.ok{background:rgba(53,196,106,.95);color:#04210f}.lb.bad{background:rgba(229,85,63,.95)}.lb.dim{background:rgba(10,30,18,.65);font-weight:600}
+.lb.big{font-size:4.4vh;background:rgba(10,30,18,.8)}
+#top{position:fixed;left:2vh;right:2vh;top:1.6vh;display:flex;gap:1.2vh;align-items:center;pointer-events:none}
+.chip{background:var(--glass);border:1px solid #ffffff2a;border-radius:99vh;padding:.8vh 2vh;font-weight:800;font-size:2.3vh;white-space:nowrap}
+#top .sp{flex:1}
+.sc{display:flex;align-items:center;gap:.8vh;border-radius:99vh;padding:.5vh 1.8vh .5vh .6vh;font-weight:900;font-size:2.6vh;color:#111}
+.sc img{width:4.4vh;height:4.4vh;border-radius:50%;background:#fff8;object-fit:contain}
+.sc0{background:var(--t0)}.sc1{background:var(--t1)}
+.ib{pointer-events:auto;background:var(--glass);color:var(--ink);border:1px solid #ffffff2a;border-radius:50%;width:5vh;height:5vh;font-size:2.4vh;cursor:pointer}
+#dot{width:1.3vh;height:1.3vh;border-radius:50%;background:#888}#dot.on{background:#3fdc7a;box-shadow:0 0 1vh #3fdc7a}#dot.off{background:var(--bad)}
+.panel{position:fixed;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;transform:translateY(2vh)}
+.panel.on{opacity:1;pointer-events:auto;transform:none}
+/* лоби */
+#lobby{left:3vw;right:3vw;top:9vh;bottom:4vh;display:grid;grid-template-columns:1.05fr 1fr;gap:3vw}
+.lcol{background:var(--glass);border-radius:3vh;padding:3.5vh 3vw;border:1px solid #ffffff22;align-self:start}
+#lobby h1{font-size:6.6vh;line-height:1;margin:0 0 1vh}.sub{color:var(--soft);font-size:2.4vh;margin:0 0 3vh}
+.qr{display:flex;gap:2.4vw;align-items:center}.qr canvas{width:26vh!important;height:26vh!important;border-radius:1.6vh;background:#fff;padding:1vh}
+.qr .big{font-size:3vh;font-weight:800;margin:0}.url{font:700 2.1vh ui-monospace,Consolas,monospace;color:var(--acc);word-break:break-all;margin:1vh 0}.code{font-size:2.3vh;margin:.6vh 0}.code b{font-size:3.4vh;letter-spacing:.3vh;color:#fff}.small{color:var(--soft);margin:.4vh 0}
+.brow{display:flex;gap:1.2vw;margin-top:3vh;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer}
+.primary{background:var(--acc);color:#1d1203;border:0;border-radius:1.6vh;padding:1.6vh 3.2vh;font-weight:900;font-size:3vh}
+.primary:disabled{opacity:.4;cursor:default}
+.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff55;border-radius:1.6vh;padding:1.4vh 2.4vh;font-weight:700;font-size:2.2vh}
+.netst{margin:2vh 0 0;color:var(--soft);font-size:1.9vh}.netst.ok{color:#7fe3a2}.netst.bad{color:#ff9a86}
+.teamsL{display:grid;grid-template-columns:1fr 1fr;gap:1.6vw;align-self:stretch;min-height:0}
+.tcol{background:var(--glass);border-radius:3vh;border:3px solid var(--c);padding:2vh 1.4vw;display:flex;flex-direction:column;min-height:0}
+.th{display:flex;align-items:center;gap:1vh}.th img{width:9vh;height:9vh;object-fit:contain}.th h2{font-size:3.6vh;margin:0;color:var(--c)}.cnt{margin-left:auto;font:900 4vh system-ui;color:var(--c)}
+.tlist{display:flex;flex-wrap:wrap;gap:.8vh;margin-top:1.6vh;overflow:hidden;align-content:flex-start}
+.pl{background:#ffffff1a;border-radius:99vh;padding:.5vh 1.4vh;font-weight:700;font-size:2.2vh;animation:pin .4s}
+@keyframes pin{from{transform:scale(.4);opacity:0}}
+.empty{color:#ffffff66;font-style:italic}
+/* въпрос */
+#qcard{left:3vw;right:3vw;bottom:2.4vh;top:auto;display:flex;flex-direction:column;gap:1.6vh}
+.qq{background:var(--glass);border-radius:2.4vh;padding:1.8vh 2.4vw 2vh;border:1px solid #ffffff22;margin-right:16vh}
+.qq h1{font-size:4vh;line-height:1.2;margin:0}
+.tag{display:inline-block;background:var(--acc);color:#1d1203;font-weight:900;border-radius:99vh;padding:.3vh 1.4vh;font-size:1.9vh;margin-bottom:.8vh}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh;margin-right:17vh}
+.opts.n5{grid-template-columns:1fr 1fr 1fr}
+.opts.tf{grid-template-columns:1fr 1fr}
+.op{display:flex;align-items:center;gap:1.4vh;background:var(--c);border-radius:1.8vh;padding:1.4vh 1.6vh;font-weight:800;font-size:2.8vh;line-height:1.2;color:#fff;text-shadow:0 1px 2px #0007;min-height:9vh;box-shadow:0 .6vh 0 #0004}
+.op b{flex:none;width:5.6vh;height:5.6vh;border-radius:1.2vh;background:#0003;display:grid;place-items:center;font-size:3.2vh}
+.opts.tf .op{justify-content:center;font-size:4vh;min-height:11vh}
+.hintbig{background:var(--glass);border-radius:2vh;padding:2vh 2.4vw;font-size:3.2vh;font-weight:800;text-align:center;margin-right:16vh}
+#timer{position:fixed;right:3vw;bottom:2.4vh;width:14vh;height:14vh;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p,1)*360deg),#ffffff22 0);transition:opacity .3s;--p:1}
+#timer::before{content:"";position:absolute;inset:1.2vh;border-radius:50%;background:#0b2416}
+#timer b{position:relative;font:900 6vh system-ui}
+#timer.low{background:conic-gradient(var(--bad) calc(var(--p,1)*360deg),#ffffff22 0);animation:pu .5s infinite alternate}@keyframes pu{to{transform:scale(1.07)}}
+#answered{position:fixed;right:3vw;bottom:17.5vh;width:14vh;text-align:center;font-weight:800;font-size:2vh;background:var(--glass);border-radius:1vh;padding:.6vh}
+/* маркиране */
+#mark{left:3vw;right:3vw;top:9vh;bottom:11vh;background:var(--glass);border-radius:3vh;padding:3vh 3vw;overflow:auto}
+#mark h2{font-size:4vh;margin:0 0 1vh}.model{font-size:2.6vh;color:var(--soft)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(28vw,1fr));gap:1.4vh;margin-top:2vh}
+.tile{text-align:left;background:#ffffff12;border:3px solid var(--c);color:var(--ink);border-radius:1.6vh;padding:1.4vh 1.6vh;font-size:2.4vh;font-weight:600;position:relative}
+.tile .who{display:block;font-size:1.8vh;font-weight:800;color:var(--c);margin-bottom:.4vh}
+.tile.ok{background:#1f8a43;border-color:#7fffaa}.tile.ok::after{content:"✓";position:absolute;right:1.4vh;top:1vh;font:900 3.6vh system-ui}
+.tm2{display:grid;grid-template-columns:1fr 1fr;gap:3vw;margin-top:3vh}
+.tmk{border:3px solid var(--c);border-radius:2vh;padding:2vh;text-align:center}.tmk h3{font-size:4vh;margin:0 0 2vh;color:var(--c)}
+.tmk button{font-size:3vh;font-weight:900;padding:1.4vh 3vh;margin:.6vh;border-radius:1.4vh;border:3px solid #ffffff55;background:#ffffff12;color:var(--ink)}
+.tmk button.sel{background:var(--c);color:#111;border-color:#fff}
+/* резултат */
+#reveal{left:2vw;top:9vh;max-height:88vh;width:38vw;background:var(--glass);border-radius:3vh;padding:2.6vh 2vw;overflow:hidden;display:flex;flex-direction:column;gap:1.4vh;border:1px solid #ffffff22}
+#reveal .lbl{display:block;font-size:1.8vh;font-weight:800;color:var(--soft);text-transform:uppercase;letter-spacing:.2vh}
+.corr h2{font-size:3.2vh;line-height:1.2;margin:.3vh 0 0;color:#8ff0b0}
+.dist{display:flex;flex-direction:column;gap:.7vh}
+.drow{display:grid;grid-template-columns:4vh 1fr 9vw 3vh;gap:1vh;align-items:center;font-size:1.9vh;opacity:.65}
+.drow.good{opacity:1;font-weight:800}.drow.good .dt{color:#8ff0b0}
+.drow b{width:4vh;height:4vh;border-radius:.9vh;display:grid;place-items:center;color:#fff;font-size:2vh}
+.drow .bar{height:1.8vh;background:#ffffff14;border-radius:1vh;display:flex;overflow:hidden}.drow .bar i{display:block;height:100%}
+.dn{text-align:right;font-weight:800}
+.tpct{display:grid;gap:.8vh}
+.tp{display:grid;grid-template-columns:9vw 1fr 6vh;align-items:center;gap:1vh;font-weight:800;font-size:2.2vh}.tp span{color:var(--c)}
+.pbar{height:2.2vh;border-radius:1.2vh;background:#ffffff18;overflow:hidden}.pbar i{display:block;height:100%;background:var(--c);transition:width 1s}
+.exp{font-size:2.2vh;margin:0;color:var(--ink)}
+.fact{background:rgba(243,179,61,.16);border-left:.6vh solid var(--acc);border-radius:1.2vh;padding:1.2vh 1.4vh;font-size:2.2vh;font-weight:600}
+.fact .lbl{color:var(--acc)!important}
+/* край */
+#end{left:50%;top:9vh;transform:translateX(-50%);width:min(90vw,110vh);background:var(--glass);border-radius:3vh;padding:2.4vh 3vw;text-align:center}
+#end.on{transform:translateX(-50%)}
+#end h1{font-size:5vh;margin:0 0 1.4vh}
+.fin{display:flex;gap:3vw;justify-content:center}
+.ft{display:flex;align-items:center;gap:1.4vh;border:3px solid var(--c);border-radius:2vh;padding:1vh 2.4vh;font-size:3vh;font-weight:900}
+.ft img{width:7vh;height:7vh;object-fit:contain}.ft b{font-size:4.4vh;color:var(--c)}.ft.win{background:var(--c);color:#111}.ft.win b{color:#111}
+#end p{color:var(--soft);font-size:1.9vh;margin:1.4vh 0 0}
+#next{position:fixed;right:3vw;bottom:2.4vh;background:var(--acc);color:#1d1203;border:0;border-radius:1.8vh;padding:1.8vh 3.4vh;font-weight:900;font-size:2.8vh;box-shadow:0 .8vh 2vh #0007;opacity:0;pointer-events:none;transition:opacity .3s}
+#next.on{opacity:1;pointer-events:auto}
+body.q #next{bottom:auto;top:9vh;right:3vw;font-size:1.9vh;padding:1vh 1.8vh;background:#ffffff22;color:var(--ink);box-shadow:none}
+#fade{position:fixed;inset:0;background:#f4f8ff;opacity:0;pointer-events:none}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(#123d24,#04110a)}
+#loading h1{font-size:5vh;margin:0 0 2vh}#lbar{width:40vw;height:1.4vh;border-radius:1vh;background:#ffffff22;overflow:hidden}#lbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#cred{left:8vw;right:8vw;top:8vh;bottom:8vh;background:rgba(6,18,11,.96);border-radius:3vh;padding:3vh 3vw;overflow:auto;font-size:1.8vh;z-index:5}
+#cred h2{margin:0 0 1vh}#cred ul{padding-left:2vh;margin:.6vh 0 1.6vh}#cred a{color:var(--acc)}
+#credClose{position:sticky;top:0;float:right}
+#hint{position:fixed;left:50%;bottom:.6vh;transform:translateX(-50%);font-size:1.4vh;color:#ffffff66;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<svg id="lines"></svg>
+<div id="labels"></div>
+<div id="top"><span class="chip" id="chipTopic">3D пътешествие · Екваториална зона</span><span class="chip" id="chipN" style="display:none"></span><span class="sp"></span>
+<span class="sc sc0"><img src="img/toucan.png" alt="">Тукани <span id="sc0">0</span></span><span class="sc sc1"><img src="img/jaguar.png" alt="">Ягуари <span id="sc1">0</span></span>
+<span id="dot"></span><button class="ib" id="snd" title="Звук (M)">🔊</button><button class="ib" id="fs" title="Цял екран (F)">⛶</button></div>
+<div id="lobby" class="panel"></div>
+<div id="qcard" class="panel"></div>
+<div id="timer" style="display:none"><b>30</b></div>
+<div id="answered" style="display:none"></div>
+<div id="mark" class="panel"></div>
+<div id="reveal" class="panel"></div>
+<div id="end" class="panel"></div>
+<button id="next"></button>
+<div id="cred" class="panel"><button class="ghost" id="credClose">Затвори ✕</button><h2>Източници</h2>
+<p><b>Факти:</b> учебник по география и икономика (природни зони); NASA/NOAA – конвекция и купесто-дъждовни облаци; Meteorological Service Singapore – климатични норми; ANA/USGS – оттокът на Амазонка; Gorgens и др. (2019) – най-високото дърво в Амазония (~88 m); International Cocoa Organization – производство на какао; FAO – подсечно-огневно земеделие.</p>
+<p><b>3D модели</b> (Sketchfab, лиценз CC BY 4.0, чрез набора Objaverse):</p><ul id="credList"></ul>
+<p><b>Текстури:</b> Poly Haven (CC0). <b>Земя:</b> текстури от примерите на three.js (NASA Blue Marble). <b>3D:</b> three.js.</p>
+</div>
+<div id="fade"></div>
+<div id="loading"><h1>Екваториалната зона</h1><p>Зареждане на 3D света…</p><div id="lbar"><i></i></div></div>
+<div id="hint">Интервал / → = напред · F = цял екран · M = звук</div>
+<script>window.CREDITS=[{"name": "Acai Palm", "author": "evolveduk", "url": "https://sketchfab.com/3d-models/85ac276a8d34487b9521ca5db1f7654f", "lic": "CC BY 4.0"}, {"name": "Parrot", "author": "SDPM Esare", "url": "https://sketchfab.com/3d-models/eedf3a271ae742129282ff74ab8603f9", "lic": "CC BY 4.0"}, {"name": "Cocoa", "author": "Jasmin Daniel", "url": "https://sketchfab.com/3d-models/c60b02c8a7f34967974b3feb46d8ad87", "lic": "CC BY 4.0"}, {"name": "Orchid", "author": "Rigsters", "url": "https://sketchfab.com/3d-models/ed453cd6b12f4dfa8d4f3dcf68c97cf1", "lic": "CC BY 4.0"}, {"name": "Greenhouse Foliage", "author": "Mats de Wind", "url": "https://sketchfab.com/3d-models/12379c14d8284592a9c5cdb93d80b03f", "lic": "CC BY 4.0"}, {"name": "Banana Plant", "author": "evolveduk", "url": "https://sketchfab.com/3d-models/85695b82c7ba4b3497a663616cc3bf25", "lic": "CC BY 4.0"}, {"name": "Cargo ship", "author": "hungry_drifter", "url": "https://sketchfab.com/3d-models/b7c97df584824ca682d26daabf401f87", "lic": "CC BY 4.0"}, {"name": "Sloth", "author": "SDPM Esare", "url": "https://sketchfab.com/3d-models/783d7af55a334608996b127461c5f825", "lic": "CC BY 4.0"}, {"name": "jaguar", "author": "Ear.Rodriguez", "url": "https://sketchfab.com/3d-models/91c61c329d2a4668816f81f08dfcd492", "lic": "CC BY 4.0"}, {"name": "Wooden Boat Remake", "author": "Mantas Stankaitis", "url": "https://sketchfab.com/3d-models/a6b2312774ee4caca96519b44c3143d1", "lic": "CC BY 4.0"}, {"name": "Tropical Plant", "author": "evolveduk", "url": "https://sketchfab.com/3d-models/2fa12ba0af5442c9af8f9bead1a7d020", "lic": "CC BY 4.0"}, {"name": "Bird", "author": "irvinlin", "url": "https://sketchfab.com/3d-models/86db8e323d73460192ac9b384abc7329", "lic": "CC BY 4.0"}, {"name": "Tree 13", "author": "Smack", "url": "https://sketchfab.com/3d-models/9fc868e9e50e44d18c430e259cd1d843", "lic": "CC BY 4.0"}, {"name": "Butterfly", "author": "Erina eka syaharani", "url": "https://sketchfab.com/3d-models/9e17d5737d564d2e92338c80c8324b78", "lic": "CC BY 4.0"}, {"name": "Gorilla idle animation", "author": "dinomaster", "url": "https://sketchfab.com/3d-models/dcb017d573b845ff90ababb4532fcb99", "lic": "CC BY 4.0"}, {"name": "Realistic Palm Tree Model vol.1", "author": "aliyeredon", "url": "https://sketchfab.com/3d-models/24bc514ac5e04e56a97fcb9b555aa67d", "lic": "CC BY 4.0"}, {"name": "Jungle Tree", "author": "kobaltsecond6c7d6150917a4267", "url": "https://sketchfab.com/3d-models/46f83ec5f6c04abf9d509c1070f67d1e", "lic": "CC BY 4.0"}, {"name": "Australian Green Tree Frog", "author": "AlexGiardiniere", "url": "https://sketchfab.com/3d-models/2eadaa9abb4f4c88bb916a8a7823b18e", "lic": "CC BY 4.0"}, {"name": "capybara", "author": "Ear.Rodriguez", "url": "https://sketchfab.com/3d-models/95f171f43a9149438988de80c30eaf35", "lic": "CC BY 4.0"}, {"name": "Hummingbird | Flying", "author": "TadenStar", "url": "https://sketchfab.com/3d-models/4e6d591f6e50493aa5e31355084fc4e8", "lic": "CC BY 4.0"}];</script>
+<script src="host.js?v=1797744186"></script>
+<script>document.getElementById('credList').innerHTML=window.CREDITS.map(c=>`<li>${c.name.replace(/</g,'&lt;')} – ${c.author.replace(/</g,'&lt;')} (<a href="${c.url}" target="_blank" rel="noopener">${c.url.replace('https://','')}</a>), ${c.lic}</li>`).join('');</script>
+</body>
+</html>
