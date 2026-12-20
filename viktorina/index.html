@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#04110a;color:var(--in
 #lobby{left:3vw;right:3vw;top:9vh;bottom:4vh;display:grid;grid-template-columns:1.05fr 1fr;gap:3vw}
 .lcol{background:var(--glass);border-radius:3vh;padding:3.5vh 3vw;border:1px solid #ffffff22;align-self:start}
 #lobby h1{font-size:6.6vh;line-height:1;margin:0 0 1vh}.sub{color:var(--soft);font-size:2.4vh;margin:0 0 3vh}
-.qr{display:flex;gap:2.4vw;align-items:center}.qr canvas{width:26vh!important;height:26vh!important;border-radius:1.6vh;background:#fff;padding:1vh}
+.qr{display:flex;gap:2.4vw;align-items:center}.qr img{width:26vh;height:26vh;flex:none;border-radius:1.6vh;background:#fff;padding:1vh;image-rendering:pixelated}
 .qr .big{font-size:3vh;font-weight:800;margin:0}.url{font:700 2.1vh ui-monospace,Consolas,monospace;color:var(--acc);word-break:break-all;margin:1vh 0}.code{font-size:2.3vh;margin:.6vh 0}.code b{font-size:3.4vh;letter-spacing:.3vh;color:#fff}.small{color:var(--soft);margin:.4vh 0}
 .brow{display:flex;gap:1.2vw;margin-top:3vh;flex-wrap:wrap}
 button{font-family:inherit;cursor:pointer}
@@ -106,6 +106,47 @@ body.q #next{bottom:auto;top:9vh;right:3vw;font-size:1.9vh;padding:1vh 1.8vh;bac
 #cred h2{margin:0 0 1vh}#cred ul{padding-left:2vh;margin:.6vh 0 1.6vh}#cred a{color:var(--acc)}
 #credClose{position:sticky;top:0;float:right}
 #hint{position:fixed;left:50%;bottom:.6vh;transform:translateX(-50%);font-size:1.4vh;color:#ffffff66;pointer-events:none}
+
+#lost{position:fixed;inset:0;z-index:20;display:grid;place-content:center;text-align:center;background:#04110aee;padding:6vw}
+/* вертикален екран (телефон) */
+@media (max-aspect-ratio:1/1){
+html,body{font-size:3.4vw}
+#top{left:2vw;right:2vw;top:1.5vw;gap:1.5vw;flex-wrap:wrap}
+.chip{font-size:3.2vw;padding:1.2vw 3vw}#chipN{display:none!important}
+.sc{font-size:3.4vw;padding:.8vw 2.6vw .8vw .8vw}.sc img{width:6vw;height:6vw}
+.ib{width:8vw;height:8vw;font-size:4vw}#dot{width:2vw;height:2vw}
+#top .sp{display:none}
+#lobby{top:20vw;left:3vw;right:3vw;bottom:3vw;grid-template-columns:1fr;gap:3vw;overflow:auto;transform:none}
+.lcol{padding:5vw}#lobby h1{font-size:9vw}.sub{font-size:3.6vw}
+.qr{flex-direction:column;align-items:flex-start}.qr img{width:56vw;height:56vw}
+.qr .big{font-size:5vw}.url{font-size:3.4vw}.small{font-size:3.4vw}
+.primary{font-size:5vw;padding:3vw 6vw}.ghost{font-size:3.6vw;padding:2.4vw 4vw}.brow{gap:2.4vw}
+.netst{font-size:3.4vw}
+.teamsL{gap:3vw;align-self:start}.tcol{padding:3vw;min-height:40vw}.th img{width:12vw;height:12vw}.th h2{font-size:5vw}.cnt{font-size:6vw}.pl{font-size:3.4vw}
+#qcard{left:2vw;right:2vw;bottom:2vw}.qq{margin-right:0;padding:3vw}.qq h1{font-size:5.2vw}.tag{font-size:3vw}
+.opts,.opts.n5{grid-template-columns:1fr;margin-right:0}.opts.tf{grid-template-columns:1fr 1fr}
+.op{font-size:4vw;min-height:12vw;padding:2.4vw}.op b{width:8vw;height:8vw;font-size:4.4vw}
+.hintbig{margin-right:0;font-size:4.4vw}
+#timer{width:20vw;height:20vw;top:20vw;bottom:auto;right:3vw}#timer b{font-size:8vw}#timer::before{inset:2vw}
+#answered{top:42vw;bottom:auto;width:20vw;font-size:3vw}
+#mark{left:2vw;right:2vw;top:20vw;bottom:18vw;padding:4vw}#mark h2{font-size:6vw}.model{font-size:3.8vw}.tiles{grid-template-columns:1fr}.tile{font-size:3.8vw}
+.tm2{grid-template-columns:1fr}.tmk h3{font-size:6vw}.tmk button{font-size:4.4vw}
+#reveal{left:2vw;right:2vw;width:auto;top:auto;bottom:18vw;max-height:52vh;overflow:auto;padding:4vw}
+.corr h2{font-size:4.8vw}#reveal .lbl{font-size:2.8vw}.drow{grid-template-columns:7vw 1fr 22vw 5vw;font-size:3.2vw}.drow b{width:7vw;height:7vw;font-size:3.4vw}
+.tp{grid-template-columns:20vw 1fr 10vw;font-size:3.6vw}.exp,.fact{font-size:3.6vw}
+#end{width:94vw;top:20vw;padding:4vw}#end h1{font-size:7vw}.fin{flex-direction:column;gap:2vw}.ft{font-size:5vw}.ft img{width:12vw;height:12vw}.ft b{font-size:6vw}#end p{font-size:3.2vw}
+#next{right:3vw;bottom:3vw;font-size:4.6vw;padding:3vw 5vw}
+body.q #next{top:64vw;font-size:3.4vw;padding:1.6vw 3vw}
+.lb{font-size:3.4vw;max-width:60vw}
+#cred{left:3vw;right:3vw;top:6vw;bottom:6vw;font-size:3.4vw}
+#hint{display:none}
+#loading h1{font-size:8vw}#lbar{width:70vw;height:2vw}
+}
+/* нисък хоризонтален екран (телефон) */
+@media (max-height:520px) and (min-aspect-ratio:1/1){
+#lobby{overflow:auto}
+.qr img{width:34vh;height:34vh}
+}
 </style>
 </head>
 <body>
@@ -132,7 +173,7 @@ body.q #next{bottom:auto;top:9vh;right:3vw;font-size:1.9vh;padding:1vh 1.8vh;bac
 <div id="loading"><h1>Екваториалната зона</h1><p>Зареждане на 3D света…</p><div id="lbar"><i></i></div></div>
 <div id="hint">Интервал / → = напред · F = цял екран · M = звук</div>
 <script>window.CREDITS=[{"name": "Acai Palm", "author": "evolveduk", "url": "https://sketchfab.com/3d-models/85ac276a8d34487b9521ca5db1f7654f", "lic": "CC BY 4.0"}, {"name": "Parrot", "author": "SDPM Esare", "url": "https://sketchfab.com/3d-models/eedf3a271ae742129282ff74ab8603f9", "lic": "CC BY 4.0"}, {"name": "Cocoa", "author": "Jasmin Daniel", "url": "https://sketchfab.com/3d-models/c60b02c8a7f34967974b3feb46d8ad87", "lic": "CC BY 4.0"}, {"name": "Orchid", "author": "Rigsters", "url": "https://sketchfab.com/3d-models/ed453cd6b12f4dfa8d4f3dcf68c97cf1", "lic": "CC BY 4.0"}, {"name": "Greenhouse Foliage", "author": "Mats de Wind", "url": "https://sketchfab.com/3d-models/12379c14d8284592a9c5cdb93d80b03f", "lic": "CC BY 4.0"}, {"name": "Banana Plant", "author": "evolveduk", "url": "https://sketchfab.com/3d-models/85695b82c7ba4b3497a663616cc3bf25", "lic": "CC BY 4.0"}, {"name": "Cargo ship", "author": "hungry_drifter", "url": "https://sketchfab.com/3d-models/b7c97df584824ca682d26daabf401f87", "lic": "CC BY 4.0"}, {"name": "Sloth", "author": "SDPM Esare", "url": "https://sketchfab.com/3d-models/783d7af55a334608996b127461c5f825", "lic": "CC BY 4.0"}, {"name": "jaguar", "author": "Ear.Rodriguez", "url": "https://sketchfab.com/3d-models/91c61c329d2a4668816f81f08dfcd492", "lic": "CC BY 4.0"}, {"name": "Wooden Boat Remake", "author": "Mantas Stankaitis", "url": "https://sketchfab.com/3d-models/a6b2312774ee4caca96519b44c3143d1", "lic": "CC BY 4.0"}, {"name": "Tropical Plant", "author": "evolveduk", "url": "https://sketchfab.com/3d-models/2fa12ba0af5442c9af8f9bead1a7d020", "lic": "CC BY 4.0"}, {"name": "Bird", "author": "irvinlin", "url": "https://sketchfab.com/3d-models/86db8e323d73460192ac9b384abc7329", "lic": "CC BY 4.0"}, {"name": "Tree 13", "author": "Smack", "url": "https://sketchfab.com/3d-models/9fc868e9e50e44d18c430e259cd1d843", "lic": "CC BY 4.0"}, {"name": "Butterfly", "author": "Erina eka syaharani", "url": "https://sketchfab.com/3d-models/9e17d5737d564d2e92338c80c8324b78", "lic": "CC BY 4.0"}, {"name": "Gorilla idle animation", "author": "dinomaster", "url": "https://sketchfab.com/3d-models/dcb017d573b845ff90ababb4532fcb99", "lic": "CC BY 4.0"}, {"name": "Realistic Palm Tree Model vol.1", "author": "aliyeredon", "url": "https://sketchfab.com/3d-models/24bc514ac5e04e56a97fcb9b555aa67d", "lic": "CC BY 4.0"}, {"name": "Jungle Tree", "author": "kobaltsecond6c7d6150917a4267", "url": "https://sketchfab.com/3d-models/46f83ec5f6c04abf9d509c1070f67d1e", "lic": "CC BY 4.0"}, {"name": "Australian Green Tree Frog", "author": "AlexGiardiniere", "url": "https://sketchfab.com/3d-models/2eadaa9abb4f4c88bb916a8a7823b18e", "lic": "CC BY 4.0"}, {"name": "capybara", "author": "Ear.Rodriguez", "url": "https://sketchfab.com/3d-models/95f171f43a9149438988de80c30eaf35", "lic": "CC BY 4.0"}, {"name": "Hummingbird | Flying", "author": "TadenStar", "url": "https://sketchfab.com/3d-models/4e6d591f6e50493aa5e31355084fc4e8", "lic": "CC BY 4.0"}];</script>
-<script src="host.js?v=1797744186"></script>
+<script src="host.js?v=1797747712"></script>
 <script>document.getElementById('credList').innerHTML=window.CREDITS.map(c=>`<li>${c.name.replace(/</g,'&lt;')} – ${c.author.replace(/</g,'&lt;')} (<a href="${c.url}" target="_blank" rel="noopener">${c.url.replace('https://','')}</a>), ${c.lic}</li>`).join('');</script>
 </body>
 </html>
