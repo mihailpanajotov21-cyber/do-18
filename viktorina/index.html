@@ -151,6 +151,16 @@ body.q #nav{top:64vw}body.q #next,body.q #back{font-size:3.4vw;padding:1.6vw 3vw
 #lobby{overflow:auto}
 .qr img{width:34vh;height:34vh}
 }
+#legend{position:fixed;left:1.6vw;bottom:3vh;z-index:6;width:min(34vw,620px);background:rgba(8,26,16,.88);border:1px solid #ffffff22;border-radius:1.6vh;padding:1.4vh 1.6vh;color:#F6F3E8;font-size:1.7vh;line-height:1.25;box-shadow:0 1vh 3vh #0006;animation:lgin .5s ease both}
+#legend .lg-h{font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#F3B33D;font-size:1.6vh;margin-bottom:.8vh}
+#legend .lg-r{display:flex;align-items:center;gap:1.2vh;margin:.7vh 0}
+#legend .lg-r>i{flex:0 0 auto;width:3.2vh;height:3.2vh;display:grid;place-items:center;font-style:normal;font-weight:900;color:#9fd3ff;font-size:2.8vh}
+#legend .lg-drop{background:radial-gradient(circle at 40% 35%,#d9efff,#7fb8ec 60%,#4d8fd0);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform:scale(.7,1)}
+#legend .lg-nut{background:radial-gradient(circle at 40% 35%,#fff6b0,#f2c230 65%,#c99200);border-radius:50%;transform:scale(.6);box-shadow:0 0 1.2vh #ffd54a}
+#legend .lg-root{background:linear-gradient(90deg,transparent 45%,#3a2618 45% 55%,transparent 55%),linear-gradient(35deg,transparent 46%,#3a2618 46% 54%,transparent 54%),linear-gradient(-35deg,transparent 46%,#3a2618 46% 54%,transparent 54%);border-radius:.4vh}
+#legend .lg-soil{background:linear-gradient(#2c1d12 0 18%,#9b3d22 18%);border-radius:.6vh}
+#legend.inrev{position:static;width:auto;animation:none;margin:1.2vh 0;background:#ffffff0d;font-size:max(12px,1.6vh)}
+@keyframes lgin{from{opacity:0;transform:translateY(3vh)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
